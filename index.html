@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Práctica 5.1 · Visión por Computadora para IoT (MediaPipe + AWS)</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Barra superior con identidad, sesión y salud independiente -->
+  <header class="border-bottom border-secondary-subtle bg-black bg-opacity-50 py-2 sticky-top">
+    <div class="container">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="d-flex align-items-center gap-2">
+          <img src="assets/icons/favicon.svg" alt="Icono CV IoT" width="32" height="32" />
+          <div>
+            <h1 class="h6 mb-0 fw-bold text-white">Práctica 5.1 · Laboratorio CV IoT</h1>
+            <small class="text-secondary">MediaPipe Hand Landmarker (21 puntos × 2 manos) · REST &amp; WSS AWS</small>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <span id="badgeCamara" class="badge bg-secondary"><i class="bi bi-camera-video-off me-1"></i>Cámara: Inactiva</span>
+          <span id="badgeWs" class="badge bg-secondary"><i class="bi bi-broadcast me-1"></i>WSS: Desconectado</span>
+          <span id="badgeApi" class="badge bg-secondary"><i class="bi bi-cloud me-1"></i>API AWS: Comprobando</span>
+          <span id="badgeRds" class="badge bg-secondary"><i class="bi bi-database me-1"></i>RDS: Sin verificar</span>
+          <button id="btnAuthModal" class="btn btn-sm btn-outline-info" type="button">
+            <i class="bi bi-shield-lock me-1"></i><span id="btnAuthLabel">Iniciar Sesión</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container py-3 flex-grow-1">
+    <!-- Aviso de seguridad y alcance 5.1 -->
+    <div id="alertFeedback" class="alert alert-info py-2 small d-none" role="status" aria-live="polite"></div>
+
+    <div class="row g-3">
+      <!-- Columna izquierda: Cámara, Canvas 21 landmarks y controles principales -->
+      <div class="col-12 col-lg-7">
+        <section class="cv-card p-3 h-100" aria-label="Visor de visión por computadora">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <div class="d-flex align-items-center gap-2">
+              <span id="badgeEstadoSistema" class="state-pill bg-secondary text-white">DESARMADO</span>
+              <span id="badgeModoOperacion" class="badge bg-info text-dark">MODO LOCAL (Simulación)</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <span id="badgeManosDetectadas" class="badge bg-dark border border-secondary">Manos: 0 / 2</span>
+              <span id="badgeFps" class="badge bg-dark border border-secondary">0 FPS</span>
+            </div>
+          </div>
+
+          <!-- Video + Canvas superpuesto -->
+          <div id="videoStage" class="video-stage mirrored mb-3">
+            <video id="webcamVideo" autoplay playsinline muted></video>
+            <canvas id="overlayCanvas" aria-label="Superposición de 21 puntos anatómicos por mano"></canvas>
+
+            <div class="video-overlay-top">
+              <span id="labelManoIzq" class="badge bg-dark bg-opacity-75 border border-info">Izquierda: —</span>
+              <span id="labelManoDer" class="badge bg-dark bg-opacity-75 border border-warning">Derecha: —</span>
+            </div>
+
+            <div id="videoPlaceholder" class="video-placeholder">
+              <i class="bi bi-hand-index-thumb fs-1 text-info mb-2"></i>
+              <p class="fw-semibold mb-1">Cámara desactivada (Privacidad local garantizada)</p>
+              <small class="text-secondary">
+                El procesamiento con MediaPipe ocurre 100% en tu navegador. Ningún video ni imagen se transmite a la nube.
+              </small>
+            </div>
+          </div>
+
+          <!-- Botón prioritario de DETENER (siempre visible y accesible por teclado) -->
+          <div class="mb-3">
+            <button
+              id="btnDetenerPrioritario"
+              type="button"
+              class="btn btn-stop-emergency w-100 d-flex align-items-center justify-content-center gap-2"
+              accesskey="s"
+              aria-label="Detener inmediatamente comando 9 (Atajo Espacio o Escape)"
+            >
+              <i class="bi bi-octagon-fill fs-5"></i>
+              <span>DETENER PRIORITARIO (9) · [Espacio / Esc]</span>
+            </button>
+          </div>
+
+          <!-- Controles de cámara, calibración y modo de envío -->
+          <div class="row g-2 mb-3">
+            <div class="col-6 col-sm-3">
+              <button id="btnIniciarCamara" type="button" class="btn btn-primary btn-touch w-100">
+                <i class="bi bi-camera-video me-1"></i>Iniciar
+              </button>
+            </div>
+            <div class="col-6 col-sm-3">
+              <button id="btnCerrarCamara" type="button" class="btn btn-outline-secondary btn-touch w-100" disabled>
+                <i class="bi bi-camera-video-off me-1"></i>Cerrar
+              </button>
+            </div>
+            <div class="col-6 col-sm-3">
+              <button id="btnCalibrar" type="button" class="btn btn-outline-warning btn-touch w-100" disabled>
+                <i class="bi bi-crosshair me-1"></i>Calibrar
+              </button>
+            </div>
+            <div class="col-6 col-sm-3">
+              <button id="btnEspejo" type="button" class="btn btn-outline-info btn-touch w-100" aria-pressed="true">
+                <i class="bi bi-symmetry-vertical me-1"></i>Espejo: Sí
+              </button>
+            </div>
+          </div>
+
+          <!-- Selector de modo: Local vs Envío Real AWS -->
+          <div class="p-2 rounded bg-black bg-opacity-25 border border-secondary-subtle">
+            <div class="row g-2 align-items-center">
+              <div class="col-12 col-md-5">
+                <label for="selectVehiculo" class="form-label small text-secondary mb-1">Vehículo objetivo (AWS)</label>
+                <select id="selectVehiculo" class="form-select form-select-sm bg-dark text-white border-secondary">
+                  <option value="2">Unidad #2 (Comprador)</option>
+                  <option value="1">Unidad #1 (Exhibición)</option>
+                </select>
+              </div>
+              <div class="col-6 col-md-3">
+                <span class="d-block small text-secondary mb-1">Modo seguro</span>
+                <button id="btnModoLocal" type="button" class="btn btn-sm btn-info w-100 fw-semibold">
+                  <i class="bi bi-laptop me-1"></i>Local
+                </button>
+              </div>
+              <div class="col-6 col-md-4">
+                <span class="d-block small text-secondary mb-1">Envío REST / WSS</span>
+                <button id="btnArmarEnvio" type="button" class="btn btn-sm btn-outline-success w-100 fw-semibold">
+                  <i class="bi bi-send-check me-1"></i>Habilitar Envío
+                </button>
+              </div>
+            </div>
+            <small id="txtNotaSeguridad" class="text-secondary d-block mt-2">
+              Inicia desarmado en modo local. Para habilitar envío real requiere sesión autenticada, API AWS disponible y WSS conectado.
+            </small>
+          </div>
+        </section>
+      </div>
+
+      <!-- Columna derecha: Telemetría, umbrales, leyenda de gestos y consola -->
+      <div class="col-12 col-lg-5 d-flex flex-column gap-3">
+        <!-- Telemetría separada: Gesto vs Solicitud vs HTTP vs WSS -->
+        <section class="cv-card p-3" aria-label="Estado de interpretación y comunicación">
+          <h2 class="h6 fw-bold text-white mb-2">
+            <i class="bi bi-activity text-info me-1"></i>Telemetría de Control (Sin Hardware Físico)
+          </h2>
+          <div class="row g-2">
+            <div class="col-6">
+              <div class="telemetry-box h-100">
+                <div class="telemetry-label">Gesto Candidato</div>
+                <div id="telGesto" class="telemetry-value text-info">NEUTRAL</div>
+                <small id="telScore" class="text-secondary">Score heurístico: 0%</small>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="telemetry-box h-100">
+                <div class="telemetry-label">Comando Solicitado</div>
+                <div id="telSolicitado" class="telemetry-value">—</div>
+                <small id="telSolicitadoMeta" class="text-secondary">Sin transición</small>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="telemetry-box h-100">
+                <div class="telemetry-label">Aceptación HTTP (REST)</div>
+                <div id="telHttp" class="telemetry-value">—</div>
+                <small id="telHttpMeta" class="text-secondary">Pendiente</small>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="telemetry-box h-100">
+                <div class="telemetry-label">Último Evento WSS</div>
+                <div id="telWs" class="telemetry-value">—</div>
+                <small id="telWsMeta" class="text-secondary">Evento servidor ≠ ejecución física</small>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Umbrales ajustables -->
+        <section class="cv-card p-3" aria-label="Parámetros y calibración">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h2 class="h6 fw-bold text-white mb-0">
+              <i class="bi bi-sliders text-warning me-1"></i>Umbrales y Calibración
+            </h2>
+            <small id="txtCalibracion" class="text-secondary">Sin calibrar (por defecto)</small>
+          </div>
+          <div class="row g-2">
+            <div class="col-4">
+              <label for="inputConfirmMs" class="form-label small text-secondary mb-0">Confirmar (ms)</label>
+              <input id="inputConfirmMs" type="number" class="form-control form-control-sm bg-dark text-white border-secondary" min="100" max="1000" step="50" value="250" />
+            </div>
+            <div class="col-4">
+              <label for="inputLossMs" class="form-label small text-secondary mb-0">Pérdida (ms)</label>
+              <input id="inputLossMs" type="number" class="form-control form-control-sm bg-dark text-white border-secondary" min="100" max="1000" step="50" value="200" />
+            </div>
+            <div class="col-4">
+              <label for="inputDeadzoneDeg" class="form-label small text-secondary mb-0">Zona muerta (°)</label>
+              <input id="inputDeadzoneDeg" type="number" class="form-control form-control-sm bg-dark text-white border-secondary" min="8" max="35" step="1" value="18" />
+            </div>
+          </div>
+        </section>
+
+        <!-- Consola acotada con hora -->
+        <section class="cv-card p-3" aria-label="Consola de eventos">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h2 class="h6 fw-bold text-white mb-0">
+              <i class="bi bi-terminal text-success me-1"></i>Consola de Eventos
+            </h2>
+            <button id="btnLimpiarConsola" type="button" class="btn btn-sm btn-outline-secondary py-0 px-2">Limpiar</button>
+          </div>
+          <div id="consoleBox" class="console-box" role="log" aria-live="polite"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Leyenda de correspondencia de gestos y catálogo real -->
+    <section class="cv-card p-3 mt-3" aria-label="Leyenda de gestos y catálogo de comandos">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <h2 class="h6 fw-bold text-white mb-0">
+          <i class="bi bi-grid-3x3-gap text-info me-1"></i>Correspondencia de Gestos (21 Landmarks) y Catálogo Real AWS
+        </h2>
+        <small id="txtCatalogoEstado" class="text-secondary">Catálogo base cargado (inicia sesión para sincronizar catálogo vivo de RDS)</small>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-dark table-sm table-hover gesture-table mb-0">
+          <thead>
+            <tr>
+              <th>Mano</th>
+              <th>Gesto Anatómico</th>
+              <th>Criterio Geométrico (Landmarks)</th>
+              <th>Comando</th>
+              <th>Código RDS</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="badge bg-danger">Ambas</span></td>
+              <td><strong>Ambos puños cerrados</strong></td>
+              <td>4 dedos doblados en izquierda y derecha simultáneamente</td>
+              <td><span class="badge bg-danger">DETENER (Prioridad)</span></td>
+              <td><code>9</code></td>
+            </tr>
+            <tr>
+              <td><span class="badge bg-info text-dark">Izquierda</span></td>
+              <td><strong>Palma abierta recta (Arriba)</strong></td>
+              <td>Dedos extendidos, vector 0→9 dentro de zona muerta, palma erguida</td>
+              <td>AVANZAR</td>
+              <td><code>1</code></td>
+            </tr>
+            <tr>
+              <td><span class="badge bg-info text-dark">Izquierda</span></td>
+              <td><strong>Señal V (Índice + Medio)</strong></td>
+              <td>Índice y medio extendidos; anular y meñique doblados</td>
+              <td>RETROCEDER</td>
+              <td><code>2</code></td>
+            </tr>
+            <tr>
+              <td><span class="badge bg-info text-dark">Izquierda</span></td>
+              <td><strong>Palma inclinada a la izquierda</strong></td>
+              <td>Ángulo vector 0→9 &lt; −(zona muerta + histéresis)</td>
+              <td>GIRAR_IZQUIERDA</td>
+              <td><code>3</code></td>
+            </tr>
+            <tr>
+              <td><span class="badge bg-info text-dark">Izquierda</span></td>
+              <td><strong>Palma inclinada a la derecha</strong></td>
+              <td>Ángulo vector 0→9 &gt; +(zona muerta + histéresis)</td>
+              <td>GIRAR_DERECHA</td>
+              <td><code>4</code></td>
+            </tr>
+            <tr>
+              <td><span class="badge bg-warning text-dark">Derecha</span></td>
+              <td><strong>Índice arriba (1 dedo)</strong></td>
+              <td>Solo índice extendido (punta 8 arriba de PIP 6)</td>
+              <td>SUBIR_BRAZO</td>
+              <td><code>5</code></td>
+            </tr>
+            <tr>
+              <td><span class="badge bg-warning text-dark">Derecha</span></td>
+              <td><strong>Dos dedos (Índice + Medio)</strong></td>
+              <td>Índice y medio extendidos; anular y meñique doblados</td>
+              <td>BAJAR_BRAZO</td>
+              <td><code>6</code></td>
+            </tr>
+            <tr>
+              <td><span class="badge bg-warning text-dark">Derecha</span></td>
+              <td><strong>Pinza Pulgar–Índice (OK)</strong></td>
+              <td>Distancia(4, 8) / Palma(0, 9) &lt; 0.34 con otros dedos abiertos</td>
+              <td>LUZ (On/Off)</td>
+              <td><code>7</code></td>
+            </tr>
+            <tr>
+              <td><span class="badge bg-warning text-dark">Derecha</span></td>
+              <td><strong>Tres dedos (Índice+Medio+Anular)</strong></td>
+              <td>Índice, medio y anular extendidos; meñique doblado</td>
+              <td>GRABAR_SECUENCIA</td>
+              <td><code>8</code></td>
+            </tr>
+            <tr>
+              <td><span class="badge bg-secondary">Cualquiera</span></td>
+              <td><strong>Puño cerrado / Pérdida &gt; 200ms</strong></td>
+              <td>Todos los dedos cerrados o sin manos válidas</td>
+              <td>DETENER</td>
+              <td><code>9</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal de Autenticación contra FastAPI AWS (sin secretos embebidos) -->
+  <div class="modal fade" id="modalAuth" tabindex="-1" aria-labelledby="modalAuthLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content bg-dark border border-info">
+        <div class="modal-header border-secondary-subtle">
+          <h5 class="modal-title text-white fw-bold" id="modalAuthLabel">
+            <i class="bi bi-shield-lock text-info me-2"></i>Autenticación Backend AWS
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <div id="authErrorAlert" class="alert alert-danger py-2 small d-none"></div>
+          <form id="formAuth">
+            <div class="mb-3">
+              <label for="authCorreo" class="form-label small text-secondary">Correo registrado en AWS</label>
+              <input id="authCorreo" type="email" class="form-control bg-dark text-white border-secondary" required autocomplete="username" placeholder="usuario@dominio.com" />
+            </div>
+            <div class="mb-3">
+              <label for="authPassword" class="form-label small text-secondary">Contraseña</label>
+              <input id="authPassword" type="password" class="form-control bg-dark text-white border-secondary" required autocomplete="current-password" placeholder="••••••••" />
+            </div>
+            <div class="mb-3">
+              <label for="authApiUrl" class="form-label small text-secondary">URL Base HTTPS de la API AWS</label>
+              <input id="authApiUrl" type="url" class="form-control form-control-sm bg-dark text-white border-secondary" required />
+            </div>
+            <button type="submit" class="btn btn-info text-dark fw-bold w-100 btn-touch">
+              <i class="bi bi-box-arrow-in-right me-1"></i>Iniciar Sesión y Conectar WSS
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Créditos obligatorios -->
+  <footer>
+    <div class="container text-center">
+      <p class="mb-0 small">
+        Desarrollado por <strong class="text-white">Alan Santiago Rodríguez</strong> (Matrícula: 22200767) · 2026
+      </p>
+      <small class="text-secondary">
+        TecNM Campus Pachuca · Implementación de Soluciones IoT · Práctica 5.1 Visión por Computadora (MediaPipe + AWS REST/WSS)
+      </small>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
