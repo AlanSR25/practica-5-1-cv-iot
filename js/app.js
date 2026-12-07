@@ -34,6 +34,7 @@ let currentFps = 0;
 
 let apiAvailable = false;
 let wsAvailable = false;
+let autoArmPending = false;
 
 function getSelectedVehicleId() {
   return Number(ui.dom.selectVehiculo?.value || CONFIG.DEFAULT_VEHICLE_ID);
@@ -127,6 +128,12 @@ async function iniciarCamaraYModelo() {
     ui.setCameraStatus(true, "Cámara: Activa (Local)");
     controller.iniciar({ local: true });
     ui.log("CV", "Detección de 21 puntos por mano iniciada en MODO LOCAL.", "success");
+
+    if (autoArmPending && apiAvailable && wsAvailable && api.getToken()) {
+      autoArmPending = false;
+      controller.armar();
+      ui.showAlert(`Modo Probar listo: envío real ARMADO automáticamente hacia Unidad #${getSelectedVehicleId()}.`, "success");
+    }
 
     lastInferenceMs = 0;
     fpsLastMark = performance.now();
@@ -358,11 +365,51 @@ function bindEvents() {
     }
   });
 
+  // Botón rápido "Probar": inicia sesión de demostración, conecta WSS, prende cámara y arma envío automático
+  const ejecutarPruebaRapida = async () => {
+    try {
+      ui.hideAlert();
+      ui.authModal?.hide();
+      autoArmPending = true;
+
+      if (!api.getToken()) {
+        const res = await api.login("cliente1@gmail.com", "Cliente123!");
+        ui.setAuthUser(res.usuario);
+        ui.log("PROBAR", `Sesión rápida iniciada (${res.usuario.correo}).`, "success");
+      }
+
+      await checkHealth();
+      await sincronizarCatalogoYVehiculos();
+      conectarWssUnidad();
+
+      if (!camera.active) {
+        await iniciarCamaraYModelo();
+      } else if (apiAvailable && wsAvailable) {
+        autoArmPending = false;
+        controller.armar();
+        ui.showAlert(`Modo Probar listo: envío real ARMADO hacia Unidad #${getSelectedVehicleId()}.`, "success");
+      }
+    } catch (err) {
+      autoArmPending = false;
+      ui.showAlert(`Error en acceso rápido Probar: ${err.message}`, "danger");
+      ui.log("ERROR", `Probar falló: ${err.message}`, "error");
+    }
+  };
+
+  ui.dom.btnProbarRapido?.addEventListener("click", ejecutarPruebaRapida);
+  ui.dom.btnProbarModal?.addEventListener("click", ejecutarPruebaRapida);
+
   // Eventos WSS
   ws.onStatusChange(async (status, detail) => {
     wsAvailable = status === WsStatus.ONLINE;
     ui.setWsStatus(status);
     if (detail) ui.log("WSS", `${status}: ${detail}`, status === WsStatus.ONLINE ? "success" : "warn");
+
+    if (status === WsStatus.ONLINE && autoArmPending && camera.active && apiAvailable) {
+      autoArmPending = false;
+      controller.armar();
+      ui.showAlert(`Modo Probar listo: envío real ARMADO automáticamente hacia Unidad #${getSelectedVehicleId()}.`, "success");
+    }
 
     if (status !== WsStatus.ONLINE && controller.armed) {
       await controller.desarmar("Desconexión WSS", apiAvailable);

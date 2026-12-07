@@ -27,6 +27,9 @@
           <span id="badgeWs" class="badge bg-secondary"><i class="bi bi-broadcast me-1"></i>WSS: Desconectado</span>
           <span id="badgeApi" class="badge bg-secondary"><i class="bi bi-cloud me-1"></i>API AWS: Comprobando</span>
           <span id="badgeRds" class="badge bg-secondary"><i class="bi bi-database me-1"></i>RDS: Sin verificar</span>
+          <button id="btnProbarRapido" class="btn btn-sm btn-success fw-semibold" type="button" title="Inicia sesión de prueba, conecta WSS y habilita envío automáticamente">
+            <i class="bi bi-lightning-charge-fill me-1"></i>Probar
+          </button>
           <button id="btnAuthModal" class="btn btn-sm btn-outline-info" type="button">
             <i class="bi bi-shield-lock me-1"></i><span id="btnAuthLabel">Iniciar Sesión</span>
           </button>
@@ -217,98 +220,200 @@
       </div>
     </div>
 
-    <!-- Leyenda de correspondencia de gestos y catálogo real -->
-    <section class="cv-card p-3 mt-3" aria-label="Leyenda de gestos y catálogo de comandos">
-      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+    <!-- Guía visual interactiva de gestos con ilustraciones de manos -->
+    <section class="cv-card p-3 mt-3" aria-label="Guía visual interactiva de gestos y catálogo de comandos">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <h2 class="h6 fw-bold text-white mb-0">
-          <i class="bi bi-grid-3x3-gap text-info me-1"></i>Correspondencia de Gestos (21 Landmarks) y Catálogo Real AWS
+          <i class="bi bi-hand-index-thumb text-info me-1"></i>Guía Visual de Gestos (21 Landmarks) — Se ilumina al detectarlo
         </h2>
         <small id="txtCatalogoEstado" class="text-secondary">Catálogo base cargado (inicia sesión para sincronizar catálogo vivo de RDS)</small>
       </div>
-      <div class="table-responsive">
-        <table class="table table-dark table-sm table-hover gesture-table mb-0">
-          <thead>
-            <tr>
-              <th>Mano</th>
-              <th>Gesto Anatómico</th>
-              <th>Criterio Geométrico (Landmarks)</th>
-              <th>Comando</th>
-              <th>Código RDS</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><span class="badge bg-danger">Ambas</span></td>
-              <td><strong>Ambos puños cerrados</strong></td>
-              <td>4 dedos doblados en izquierda y derecha simultáneamente</td>
-              <td><span class="badge bg-danger">DETENER (Prioridad)</span></td>
-              <td><code>9</code></td>
-            </tr>
-            <tr>
-              <td><span class="badge bg-info text-dark">Izquierda</span></td>
-              <td><strong>Palma abierta recta (Arriba)</strong></td>
-              <td>Dedos extendidos, vector 0→9 dentro de zona muerta, palma erguida</td>
-              <td>AVANZAR</td>
-              <td><code>1</code></td>
-            </tr>
-            <tr>
-              <td><span class="badge bg-info text-dark">Izquierda</span></td>
-              <td><strong>Señal V (Índice + Medio)</strong></td>
-              <td>Índice y medio extendidos; anular y meñique doblados</td>
-              <td>RETROCEDER</td>
-              <td><code>2</code></td>
-            </tr>
-            <tr>
-              <td><span class="badge bg-info text-dark">Izquierda</span></td>
-              <td><strong>Palma inclinada a la izquierda</strong></td>
-              <td>Ángulo vector 0→9 &lt; −(zona muerta + histéresis)</td>
-              <td>GIRAR_IZQUIERDA</td>
-              <td><code>3</code></td>
-            </tr>
-            <tr>
-              <td><span class="badge bg-info text-dark">Izquierda</span></td>
-              <td><strong>Palma inclinada a la derecha</strong></td>
-              <td>Ángulo vector 0→9 &gt; +(zona muerta + histéresis)</td>
-              <td>GIRAR_DERECHA</td>
-              <td><code>4</code></td>
-            </tr>
-            <tr>
-              <td><span class="badge bg-warning text-dark">Derecha</span></td>
-              <td><strong>Índice arriba (1 dedo)</strong></td>
-              <td>Solo índice extendido (punta 8 arriba de PIP 6)</td>
-              <td>SUBIR_BRAZO</td>
-              <td><code>5</code></td>
-            </tr>
-            <tr>
-              <td><span class="badge bg-warning text-dark">Derecha</span></td>
-              <td><strong>Dos dedos (Índice + Medio)</strong></td>
-              <td>Índice y medio extendidos; anular y meñique doblados</td>
-              <td>BAJAR_BRAZO</td>
-              <td><code>6</code></td>
-            </tr>
-            <tr>
-              <td><span class="badge bg-warning text-dark">Derecha</span></td>
-              <td><strong>Pinza Pulgar–Índice (OK)</strong></td>
-              <td>Distancia(4, 8) / Palma(0, 9) &lt; 0.34 con otros dedos abiertos</td>
-              <td>LUZ (On/Off)</td>
-              <td><code>7</code></td>
-            </tr>
-            <tr>
-              <td><span class="badge bg-warning text-dark">Derecha</span></td>
-              <td><strong>Tres dedos (Índice+Medio+Anular)</strong></td>
-              <td>Índice, medio y anular extendidos; meñique doblado</td>
-              <td>GRABAR_SECUENCIA</td>
-              <td><code>8</code></td>
-            </tr>
-            <tr>
-              <td><span class="badge bg-secondary">Cualquiera</span></td>
-              <td><strong>Puño cerrado / Pérdida &gt; 200ms</strong></td>
-              <td>Todos los dedos cerrados o sin manos válidas</td>
-              <td>DETENER</td>
-              <td><code>9</code></td>
-            </tr>
-          </tbody>
-        </table>
+
+      <div class="row g-2" id="gestureGuideGrid">
+        <!-- 1. AVANZAR (Izquierda: Palma recta) -->
+        <div class="col-12 col-sm-6 col-lg-4">
+          <div class="gesture-card d-flex align-items-center gap-3" data-gesture="AVANZAR">
+            <div class="gesture-svg-wrap">
+              <svg width="52" height="52" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <path d="M18 35V16a3 3 0 0 1 6 0v14m0-17a3 3 0 0 1 6 0v17m0-16a3 3 0 0 1 6 0v16m0-12a3 3 0 0 1 6 0v19c0 9-6 15-15 15h-3c-6 0-11-4-13-10l-4-10a3 3 0 0 1 5.5-2.4L18 35Z" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="rgba(56,189,248,0.14)"/>
+                <path d="M32 6l-4 4m4-4l4 4" stroke="#22c55e" stroke-width="2.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div>
+              <div class="d-flex align-items-center gap-1 mb-1">
+                <span class="badge bg-info text-dark">Mano Izquierda</span>
+                <span class="badge bg-dark border border-secondary">#1</span>
+              </div>
+              <div class="fw-bold text-white small">AVANZAR</div>
+              <small class="text-secondary d-block">Palma abierta y recta (5 dedos arriba).</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. RETROCEDER (Izquierda: Señal V) -->
+        <div class="col-12 col-sm-6 col-lg-4">
+          <div class="gesture-card d-flex align-items-center gap-3" data-gesture="RETROCEDER">
+            <div class="gesture-svg-wrap">
+              <svg width="52" height="52" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <path d="M23 34L19 13a3 3 0 0 1 6-1l4 18 4-18a3 3 0 0 1 6 1l-4 21h4a3 3 0 0 1 3 3v6c0 8-5 13-13 13h-3c-7 0-12-5-12-12v-7a3 3 0 0 1 3-3h6Z" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="rgba(56,189,248,0.14)"/>
+                <circle cx="22" cy="12" r="2.3" fill="#22c55e"/><circle cx="36" cy="12" r="2.3" fill="#22c55e"/>
+              </svg>
+            </div>
+            <div>
+              <div class="d-flex align-items-center gap-1 mb-1">
+                <span class="badge bg-info text-dark">Mano Izquierda</span>
+                <span class="badge bg-dark border border-secondary">#2</span>
+              </div>
+              <div class="fw-bold text-white small">RETROCEDER</div>
+              <small class="text-secondary d-block">Señal V (índice + medio arriba).</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. GIRAR IZQUIERDA (Izquierda: Palma inclinada a la izq) -->
+        <div class="col-12 col-sm-6 col-lg-4">
+          <div class="gesture-card d-flex align-items-center gap-3" data-gesture="GIRAR_IZQUIERDA">
+            <div class="gesture-svg-wrap">
+              <svg width="52" height="52" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <g transform="rotate(-28 32 38)">
+                  <path d="M20 35V17a2.8 2.8 0 0 1 5.6 0v13m0-16a2.8 2.8 0 0 1 5.6 0v16m0-15a2.8 2.8 0 0 1 5.6 0v15m0-11a2.8 2.8 0 0 1 5.6 0v18c0 8-5 13-13 13h-3c-5 0-9-3-11-8l-3-8a2.8 2.8 0 0 1 5-2.2L20 35Z" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="rgba(56,189,248,0.14)"/>
+                </g>
+                <path d="M12 16H6m0 0l4-4m-4 4l4 4" stroke="#22c55e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div>
+              <div class="d-flex align-items-center gap-1 mb-1">
+                <span class="badge bg-info text-dark">Mano Izquierda</span>
+                <span class="badge bg-dark border border-secondary">#3</span>
+              </div>
+              <div class="fw-bold text-white small">GIRAR IZQUIERDA</div>
+              <small class="text-secondary d-block">Palma abierta inclinada a la izquierda.</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. GIRAR DERECHA (Izquierda: Palma inclinada a la der) -->
+        <div class="col-12 col-sm-6 col-lg-4">
+          <div class="gesture-card d-flex align-items-center gap-3" data-gesture="GIRAR_DERECHA">
+            <div class="gesture-svg-wrap">
+              <svg width="52" height="52" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <g transform="rotate(28 32 38)">
+                  <path d="M20 35V17a2.8 2.8 0 0 1 5.6 0v13m0-16a2.8 2.8 0 0 1 5.6 0v16m0-15a2.8 2.8 0 0 1 5.6 0v15m0-11a2.8 2.8 0 0 1 5.6 0v18c0 8-5 13-13 13h-3c-5 0-9-3-11-8l-3-8a2.8 2.8 0 0 1 5-2.2L20 35Z" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="rgba(56,189,248,0.14)"/>
+                </g>
+                <path d="M52 16h6m0 0l-4-4m4 4l-4 4" stroke="#22c55e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div>
+              <div class="d-flex align-items-center gap-1 mb-1">
+                <span class="badge bg-info text-dark">Mano Izquierda</span>
+                <span class="badge bg-dark border border-secondary">#4</span>
+              </div>
+              <div class="fw-bold text-white small">GIRAR DERECHA</div>
+              <small class="text-secondary d-block">Palma abierta inclinada a la derecha.</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. SUBIR BRAZO (Derecha: 1 dedo índice arriba) -->
+        <div class="col-12 col-sm-6 col-lg-4">
+          <div class="gesture-card d-flex align-items-center gap-3" data-gesture="SUBIR_BRAZO">
+            <div class="gesture-svg-wrap">
+              <svg width="52" height="52" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <path d="M26 33V12a3.2 3.2 0 0 1 6.4 0v21h3.6a3 3 0 0 1 3 3v3h3a3 3 0 0 1 3 3v5c0 7-5 12-13 12h-4c-6 0-11-4-11-11V36a3 3 0 0 1 3-3h6Z" stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="rgba(245,158,11,0.15)"/>
+                <circle cx="29.2" cy="11.5" r="2.6" fill="#22c55e"/>
+              </svg>
+            </div>
+            <div>
+              <div class="d-flex align-items-center gap-1 mb-1">
+                <span class="badge bg-warning text-dark">Mano Derecha</span>
+                <span class="badge bg-dark border border-secondary">#5</span>
+              </div>
+              <div class="fw-bold text-white small">SUBIR BRAZO / PALA</div>
+              <small class="text-secondary d-block">Solo 1 dedo arriba (índice extendido).</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6. BAJAR BRAZO (Derecha: 2 dedos arriba) -->
+        <div class="col-12 col-sm-6 col-lg-4">
+          <div class="gesture-card d-flex align-items-center gap-3" data-gesture="BAJAR_BRAZO">
+            <div class="gesture-svg-wrap">
+              <svg width="52" height="52" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <path d="M23 34L20 13a3 3 0 0 1 6-1l3 18 3-18a3 3 0 0 1 6 1l-3 21h4a3 3 0 0 1 3 3v6c0 8-5 13-13 13h-3c-7 0-12-5-12-12v-7a3 3 0 0 1 3-3h6Z" stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="rgba(245,158,11,0.15)"/>
+                <circle cx="23" cy="12" r="2.3" fill="#22c55e"/><circle cx="35" cy="12" r="2.3" fill="#22c55e"/>
+              </svg>
+            </div>
+            <div>
+              <div class="d-flex align-items-center gap-1 mb-1">
+                <span class="badge bg-warning text-dark">Mano Derecha</span>
+                <span class="badge bg-dark border border-secondary">#6</span>
+              </div>
+              <div class="fw-bold text-white small">BAJAR BRAZO / PALA</div>
+              <small class="text-secondary d-block">2 dedos arriba (índice + medio).</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7. LUCES (Derecha: Pinza OK pulgar + índice) -->
+        <div class="col-12 col-sm-6 col-lg-4">
+          <div class="gesture-card d-flex align-items-center gap-3" data-gesture="LUCES">
+            <div class="gesture-svg-wrap">
+              <svg width="52" height="52" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <circle cx="24" cy="34" r="7.5" stroke="#f59e0b" stroke-width="2.6" fill="rgba(245,158,11,0.15)"/>
+                <path d="M31 32l4-18a2.8 2.8 0 0 1 5.4 1.2L37 32m3-15a2.8 2.8 0 0 1 5.4 1.2L42 35m2-12a2.6 2.6 0 0 1 5 1.2L45 43c-1.5 7-7 11-14 11h-4c-5 0-9-3-10-8" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="24" cy="34" r="2.5" fill="#f43f5e"/>
+              </svg>
+            </div>
+            <div>
+              <div class="d-flex align-items-center gap-1 mb-1">
+                <span class="badge bg-warning text-dark">Mano Derecha</span>
+                <span class="badge bg-dark border border-secondary">#7</span>
+              </div>
+              <div class="fw-bold text-white small">LUCES ON / OFF</div>
+              <small class="text-secondary d-block">Pinza OK (junta pulgar + índice, 3 abiertos).</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- 8. GRABAR SECUENCIA (Derecha: 3 dedos arriba) -->
+        <div class="col-12 col-sm-6 col-lg-4">
+          <div class="gesture-card d-flex align-items-center gap-3" data-gesture="GRABAR_SECUENCIA">
+            <div class="gesture-svg-wrap">
+              <svg width="52" height="52" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <path d="M20 34V16a2.8 2.8 0 0 1 5.6 0v16m0-19a2.8 2.8 0 0 1 5.6 0v19m0-17a2.8 2.8 0 0 1 5.6 0v17h4.2a3 3 0 0 1 3 3v8c0 7-5 12-13 12h-4c-6 0-11-4-11-11v-7a3 3 0 0 1 4-3Z" stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="rgba(245,158,11,0.15)"/>
+                <circle cx="22.8" cy="15" r="2.1" fill="#22c55e"/><circle cx="28.4" cy="12" r="2.1" fill="#22c55e"/><circle cx="34" cy="14" r="2.1" fill="#22c55e"/>
+              </svg>
+            </div>
+            <div>
+              <div class="d-flex align-items-center gap-1 mb-1">
+                <span class="badge bg-warning text-dark">Mano Derecha</span>
+                <span class="badge bg-dark border border-secondary">#8</span>
+              </div>
+              <div class="fw-bold text-white small">GRABAR / PLAY</div>
+              <small class="text-secondary d-block">3 dedos arriba (índice + medio + anular).</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- 9. DETENER (Puño cerrado o Ambos puños) -->
+        <div class="col-12 col-sm-6 col-lg-4">
+          <div class="gesture-card d-flex align-items-center gap-3 border-danger-subtle" data-gesture="DETENER">
+            <div class="gesture-svg-wrap">
+              <svg width="52" height="52" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <rect x="16" y="22" width="32" height="26" rx="10" stroke="#ef4444" stroke-width="2.8" fill="rgba(239,68,68,0.18)"/>
+                <path d="M24 22v10m8-10v10m8-10v10M16 34h20a4 4 0 0 1 4 4v2" stroke="#ef4444" stroke-width="2.4" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div>
+              <div class="d-flex align-items-center gap-1 mb-1">
+                <span class="badge bg-danger">Puño / Ambas</span>
+                <span class="badge bg-danger">#9</span>
+              </div>
+              <div class="fw-bold text-danger small">DETENER (PRIORIDAD)</div>
+              <small class="text-secondary d-block">Puño cerrado (ambos puños = parada inmediata).</small>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -338,10 +443,15 @@
               <label for="authApiUrl" class="form-label small text-secondary">URL Base HTTPS de la API AWS</label>
               <input id="authApiUrl" type="url" class="form-control form-control-sm bg-dark text-white border-secondary" required />
             </div>
-            <button type="submit" class="btn btn-info text-dark fw-bold w-100 btn-touch">
+            <button type="submit" class="btn btn-info text-dark fw-bold w-100 btn-touch mb-2">
               <i class="bi bi-box-arrow-in-right me-1"></i>Iniciar Sesión y Conectar WSS
             </button>
           </form>
+          <div class="border-top border-secondary-subtle pt-2 mt-2">
+            <button id="btnProbarModal" type="button" class="btn btn-success fw-bold w-100 btn-touch">
+              <i class="bi bi-lightning-charge-fill me-1"></i>Probar (Entrar y Activar Envío Automático)
+            </button>
+          </div>
         </div>
       </div>
     </div>

@@ -56,6 +56,9 @@ export class CvUiManager {
 
       btnAuthModal: document.getElementById("btnAuthModal"),
       btnAuthLabel: document.getElementById("btnAuthLabel"),
+      btnProbarRapido: document.getElementById("btnProbarRapido"),
+      btnProbarModal: document.getElementById("btnProbarModal"),
+      gestureGuideGrid: document.getElementById("gestureGuideGrid"),
       modalAuthEl: document.getElementById("modalAuth"),
       formAuth: document.getElementById("formAuth"),
       authCorreo: document.getElementById("authCorreo"),
@@ -244,6 +247,14 @@ export class CvUiManager {
     }
     if (this.dom.telScore) {
       this.dom.telScore.textContent = `Score heurístico: ${evaluation?.heuristicScore ?? 0}% · ${evaluation?.reason || ""}`;
+    }
+    if (this.dom.gestureGuideGrid) {
+      const activeGesture = evaluation?.gesture || "";
+      this.dom.gestureGuideGrid.querySelectorAll(".gesture-card").forEach((card) => {
+        const g = card.dataset.gesture;
+        card.classList.toggle("active", g === activeGesture && activeGesture !== "DETENER");
+        card.classList.toggle("active-stop", g === "DETENER" && (activeGesture === "DETENER" || activeGesture === "CONFLICT"));
+      });
     }
   }
 
