@@ -156,14 +156,14 @@ function classifyLeftHand(geom, calibration, opts, prevGesture) {
     return { gesture: "DETENER", heuristicScore: 95, detail: "Puño izquierdo cerrado" };
   }
 
-  // Señal V (Índice + Medio extendidos, Anular + Meñique cerrados) -> RETROCEDER
+  // Señal V (Índice + Medio extendidos; Anular + Meñique NO extendidos) -> RETROCEDER
   if (
     geom.fingersExtended.index &&
     geom.fingersExtended.middle &&
-    geom.fingersCurled.ring &&
-    geom.fingersCurled.pinky
+    !geom.fingersExtended.ring &&
+    !geom.fingersExtended.pinky
   ) {
-    return { gesture: "RETROCEDER", heuristicScore: 90, detail: "Mano izquierda señal V" };
+    return { gesture: "RETROCEDER", heuristicScore: 92, detail: "Mano izquierda señal V" };
   }
 
   // Palma abierta -> dirección por inclinación del vector 0→9 con zona muerta + histéresis
@@ -217,9 +217,9 @@ function classifyRightHand(geom, opts) {
   // Solo índice extendido -> SUBIR_BRAZO
   if (
     geom.fingersExtended.index &&
-    geom.fingersCurled.middle &&
-    geom.fingersCurled.ring &&
-    geom.fingersCurled.pinky
+    !geom.fingersExtended.middle &&
+    !geom.fingersExtended.ring &&
+    !geom.fingersExtended.pinky
   ) {
     return { gesture: "SUBIR_BRAZO", heuristicScore: 92, detail: "Índice derecho arriba" };
   }
@@ -228,8 +228,8 @@ function classifyRightHand(geom, opts) {
   if (
     geom.fingersExtended.index &&
     geom.fingersExtended.middle &&
-    geom.fingersCurled.ring &&
-    geom.fingersCurled.pinky
+    !geom.fingersExtended.ring &&
+    !geom.fingersExtended.pinky
   ) {
     return { gesture: "BAJAR_BRAZO", heuristicScore: 90, detail: "Dos dedos derechos" };
   }
@@ -239,7 +239,7 @@ function classifyRightHand(geom, opts) {
     geom.fingersExtended.index &&
     geom.fingersExtended.middle &&
     geom.fingersExtended.ring &&
-    geom.fingersCurled.pinky
+    !geom.fingersExtended.pinky
   ) {
     return { gesture: "GRABAR_SECUENCIA", heuristicScore: 88, detail: "Tres dedos derechos" };
   }
