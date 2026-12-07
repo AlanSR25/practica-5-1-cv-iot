@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es" data-bs-theme="dark">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,6 +10,7 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
+
 <body>
   <!-- Barra superior con identidad, sesión y salud independiente -->
   <header class="border-bottom border-secondary-subtle bg-black bg-opacity-50 py-2 sticky-top">
@@ -23,7 +25,8 @@
         </div>
 
         <div class="d-flex flex-wrap align-items-center gap-2">
-          <span id="badgeCamara" class="badge bg-secondary"><i class="bi bi-camera-video-off me-1"></i>Cámara: Inactiva</span>
+          <span id="badgeCamara" class="badge bg-secondary"><i class="bi bi-camera-video-off me-1"></i>Cámara:
+            Inactiva</span>
           <span id="badgeWs" class="badge bg-secondary"><i class="bi bi-broadcast me-1"></i>WSS: Desconectado</span>
           <span id="badgeApi" class="badge bg-secondary"><i class="bi bi-cloud me-1"></i>API AWS: Comprobando</span>
           <span id="badgeRds" class="badge bg-secondary"><i class="bi bi-database me-1"></i>RDS: Sin verificar</span>
@@ -68,20 +71,17 @@
               <i class="bi bi-hand-index-thumb fs-1 text-info mb-2"></i>
               <p class="fw-semibold mb-1">Cámara desactivada (Privacidad local garantizada)</p>
               <small class="text-secondary">
-                El procesamiento con MediaPipe ocurre 100% en tu navegador. Ningún video ni imagen se transmite a la nube.
+                El procesamiento con MediaPipe ocurre 100% en tu navegador. Ningún video ni imagen se transmite a la
+                nube.
               </small>
             </div>
           </div>
 
           <!-- Botón prioritario de DETENER (siempre visible y accesible por teclado) -->
           <div class="mb-3">
-            <button
-              id="btnDetenerPrioritario"
-              type="button"
-              class="btn btn-stop-emergency w-100 d-flex align-items-center justify-content-center gap-2"
-              accesskey="s"
-              aria-label="Detener inmediatamente comando 9 (Atajo Espacio o Escape)"
-            >
+            <button id="btnDetenerPrioritario" type="button"
+              class="btn btn-stop-emergency w-100 d-flex align-items-center justify-content-center gap-2" accesskey="s"
+              aria-label="Detener inmediatamente comando 9 (Atajo Espacio o Escape)">
               <i class="bi bi-octagon-fill fs-5"></i>
               <span>DETENER PRIORITARIO (9) · [Espacio / Esc]</span>
             </button>
@@ -135,7 +135,8 @@
               </div>
             </div>
             <small id="txtNotaSeguridad" class="text-secondary d-block mt-2">
-              Inicia desarmado en modo local. Para habilitar envío real requiere sesión autenticada, API AWS disponible y WSS conectado.
+              Inicia desarmado en modo local. Para habilitar envío real requiere sesión autenticada, API AWS disponible
+              y WSS conectado.
             </small>
           </div>
         </section>
@@ -191,15 +192,21 @@
           <div class="row g-2">
             <div class="col-4">
               <label for="inputConfirmMs" class="form-label small text-secondary mb-0">Confirmar (ms)</label>
-              <input id="inputConfirmMs" type="number" class="form-control form-control-sm bg-dark text-white border-secondary" min="100" max="1000" step="50" value="250" />
+              <input id="inputConfirmMs" type="number"
+                class="form-control form-control-sm bg-dark text-white border-secondary" min="100" max="1000" step="50"
+                value="250" />
             </div>
             <div class="col-4">
               <label for="inputLossMs" class="form-label small text-secondary mb-0">Pérdida (ms)</label>
-              <input id="inputLossMs" type="number" class="form-control form-control-sm bg-dark text-white border-secondary" min="100" max="1000" step="50" value="200" />
+              <input id="inputLossMs" type="number"
+                class="form-control form-control-sm bg-dark text-white border-secondary" min="100" max="1000" step="50"
+                value="200" />
             </div>
             <div class="col-4">
               <label for="inputDeadzoneDeg" class="form-label small text-secondary mb-0">Zona muerta (°)</label>
-              <input id="inputDeadzoneDeg" type="number" class="form-control form-control-sm bg-dark text-white border-secondary" min="8" max="35" step="1" value="18" />
+              <input id="inputDeadzoneDeg" type="number"
+                class="form-control form-control-sm bg-dark text-white border-secondary" min="8" max="35" step="1"
+                value="18" />
             </div>
           </div>
         </section>
@@ -210,7 +217,8 @@
             <h2 class="h6 fw-bold text-white mb-0">
               <i class="bi bi-terminal text-success me-1"></i>Consola de Eventos
             </h2>
-            <button id="btnLimpiarConsola" type="button" class="btn btn-sm btn-outline-secondary py-0 px-2">Limpiar</button>
+            <button id="btnLimpiarConsola" type="button"
+              class="btn btn-sm btn-outline-secondary py-0 px-2">Limpiar</button>
           </div>
           <div id="consoleBox" class="console-box" role="log" aria-live="polite"></div>
         </section>
@@ -221,9 +229,11 @@
     <section class="cv-card p-3 mt-3" aria-label="Guía visual interactiva de gestos y catálogo de comandos">
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <h2 class="h6 fw-bold text-white mb-0">
-          <i class="bi bi-hand-index-thumb text-info me-1"></i>Guía Visual de Gestos (21 Landmarks) — Se ilumina al detectarlo
+          <i class="bi bi-hand-index-thumb text-info me-1"></i>Guía Visual de Gestos (21 Landmarks) — Se ilumina al
+          detectarlo
         </h2>
-        <small id="txtCatalogoEstado" class="text-secondary">Catálogo base cargado (inicia sesión para sincronizar catálogo vivo de RDS)</small>
+        <small id="txtCatalogoEstado" class="text-secondary">Catálogo base cargado (inicia sesión para sincronizar
+          catálogo vivo de RDS)</small>
       </div>
 
       <div class="row g-2" id="gestureGuideGrid">
@@ -232,8 +242,11 @@
           <div class="gesture-card d-flex align-items-center gap-3" data-gesture="AVANZAR">
             <div class="gesture-svg-wrap">
               <svg width="52" height="52" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-                <path d="M18 35V16a3 3 0 0 1 6 0v14m0-17a3 3 0 0 1 6 0v17m0-16a3 3 0 0 1 6 0v16m0-12a3 3 0 0 1 6 0v19c0 9-6 15-15 15h-3c-6 0-11-4-13-10l-4-10a3 3 0 0 1 5.5-2.4L18 35Z" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="rgba(56,189,248,0.14)"/>
-                <path d="M32 6l-4 4m4-4l4 4" stroke="#22c55e" stroke-width="2.5" stroke-linecap="round"/>
+                <path
+                  d="M18 35V16a3 3 0 0 1 6 0v14m0-17a3 3 0 0 1 6 0v17m0-16a3 3 0 0 1 6 0v16m0-12a3 3 0 0 1 6 0v19c0 9-6 15-15 15h-3c-6 0-11-4-13-10l-4-10a3 3 0 0 1 5.5-2.4L18 35Z"
+                  stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"
+                  fill="rgba(56,189,248,0.14)" />
+                <path d="M32 6l-4 4m4-4l4 4" stroke="#22c55e" stroke-width="2.5" stroke-linecap="round" />
               </svg>
             </div>
             <div>
@@ -252,8 +265,12 @@
           <div class="gesture-card d-flex align-items-center gap-3" data-gesture="RETROCEDER">
             <div class="gesture-svg-wrap">
               <svg width="52" height="52" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-                <path d="M23 34L19 13a3 3 0 0 1 6-1l4 18 4-18a3 3 0 0 1 6 1l-4 21h4a3 3 0 0 1 3 3v6c0 8-5 13-13 13h-3c-7 0-12-5-12-12v-7a3 3 0 0 1 3-3h6Z" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="rgba(56,189,248,0.14)"/>
-                <circle cx="22" cy="12" r="2.3" fill="#22c55e"/><circle cx="36" cy="12" r="2.3" fill="#22c55e"/>
+                <path
+                  d="M23 34L19 13a3 3 0 0 1 6-1l4 18 4-18a3 3 0 0 1 6 1l-4 21h4a3 3 0 0 1 3 3v6c0 8-5 13-13 13h-3c-7 0-12-5-12-12v-7a3 3 0 0 1 3-3h6Z"
+                  stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"
+                  fill="rgba(56,189,248,0.14)" />
+                <circle cx="22" cy="12" r="2.3" fill="#22c55e" />
+                <circle cx="36" cy="12" r="2.3" fill="#22c55e" />
               </svg>
             </div>
             <div>
@@ -273,9 +290,13 @@
             <div class="gesture-svg-wrap">
               <svg width="52" height="52" viewBox="0 0 64 64" fill="none" aria-hidden="true">
                 <g transform="rotate(-28 32 38)">
-                  <path d="M20 35V17a2.8 2.8 0 0 1 5.6 0v13m0-16a2.8 2.8 0 0 1 5.6 0v16m0-15a2.8 2.8 0 0 1 5.6 0v15m0-11a2.8 2.8 0 0 1 5.6 0v18c0 8-5 13-13 13h-3c-5 0-9-3-11-8l-3-8a2.8 2.8 0 0 1 5-2.2L20 35Z" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="rgba(56,189,248,0.14)"/>
+                  <path
+                    d="M20 35V17a2.8 2.8 0 0 1 5.6 0v13m0-16a2.8 2.8 0 0 1 5.6 0v16m0-15a2.8 2.8 0 0 1 5.6 0v15m0-11a2.8 2.8 0 0 1 5.6 0v18c0 8-5 13-13 13h-3c-5 0-9-3-11-8l-3-8a2.8 2.8 0 0 1 5-2.2L20 35Z"
+                    stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"
+                    fill="rgba(56,189,248,0.14)" />
                 </g>
-                <path d="M12 16H6m0 0l4-4m-4 4l4 4" stroke="#22c55e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M12 16H6m0 0l4-4m-4 4l4 4" stroke="#22c55e" stroke-width="2.4" stroke-linecap="round"
+                  stroke-linejoin="round" />
               </svg>
             </div>
             <div>
@@ -295,9 +316,13 @@
             <div class="gesture-svg-wrap">
               <svg width="52" height="52" viewBox="0 0 64 64" fill="none" aria-hidden="true">
                 <g transform="rotate(28 32 38)">
-                  <path d="M20 35V17a2.8 2.8 0 0 1 5.6 0v13m0-16a2.8 2.8 0 0 1 5.6 0v16m0-15a2.8 2.8 0 0 1 5.6 0v15m0-11a2.8 2.8 0 0 1 5.6 0v18c0 8-5 13-13 13h-3c-5 0-9-3-11-8l-3-8a2.8 2.8 0 0 1 5-2.2L20 35Z" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="rgba(56,189,248,0.14)"/>
+                  <path
+                    d="M20 35V17a2.8 2.8 0 0 1 5.6 0v13m0-16a2.8 2.8 0 0 1 5.6 0v16m0-15a2.8 2.8 0 0 1 5.6 0v15m0-11a2.8 2.8 0 0 1 5.6 0v18c0 8-5 13-13 13h-3c-5 0-9-3-11-8l-3-8a2.8 2.8 0 0 1 5-2.2L20 35Z"
+                    stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"
+                    fill="rgba(56,189,248,0.14)" />
                 </g>
-                <path d="M52 16h6m0 0l-4-4m4 4l-4 4" stroke="#22c55e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M52 16h6m0 0l-4-4m4 4l-4 4" stroke="#22c55e" stroke-width="2.4" stroke-linecap="round"
+                  stroke-linejoin="round" />
               </svg>
             </div>
             <div>
@@ -316,8 +341,11 @@
           <div class="gesture-card d-flex align-items-center gap-3" data-gesture="SUBIR_BRAZO">
             <div class="gesture-svg-wrap">
               <svg width="52" height="52" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-                <path d="M26 33V12a3.2 3.2 0 0 1 6.4 0v21h3.6a3 3 0 0 1 3 3v3h3a3 3 0 0 1 3 3v5c0 7-5 12-13 12h-4c-6 0-11-4-11-11V36a3 3 0 0 1 3-3h6Z" stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="rgba(245,158,11,0.15)"/>
-                <circle cx="29.2" cy="11.5" r="2.6" fill="#22c55e"/>
+                <path
+                  d="M26 33V12a3.2 3.2 0 0 1 6.4 0v21h3.6a3 3 0 0 1 3 3v3h3a3 3 0 0 1 3 3v5c0 7-5 12-13 12h-4c-6 0-11-4-11-11V36a3 3 0 0 1 3-3h6Z"
+                  stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"
+                  fill="rgba(245,158,11,0.15)" />
+                <circle cx="29.2" cy="11.5" r="2.6" fill="#22c55e" />
               </svg>
             </div>
             <div>
@@ -325,7 +353,7 @@
                 <span class="badge bg-warning text-dark">Mano Derecha</span>
                 <span class="badge bg-dark border border-secondary">#5</span>
               </div>
-              <div class="fw-bold text-white small">SUBIR BRAZO / PALA</div>
+              <div class="fw-bold text-white small">SUBIR</div>
               <small class="text-secondary d-block">Solo 1 dedo arriba (índice extendido).</small>
             </div>
           </div>
@@ -336,8 +364,12 @@
           <div class="gesture-card d-flex align-items-center gap-3" data-gesture="BAJAR_BRAZO">
             <div class="gesture-svg-wrap">
               <svg width="52" height="52" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-                <path d="M23 34L20 13a3 3 0 0 1 6-1l3 18 3-18a3 3 0 0 1 6 1l-3 21h4a3 3 0 0 1 3 3v6c0 8-5 13-13 13h-3c-7 0-12-5-12-12v-7a3 3 0 0 1 3-3h6Z" stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="rgba(245,158,11,0.15)"/>
-                <circle cx="23" cy="12" r="2.3" fill="#22c55e"/><circle cx="35" cy="12" r="2.3" fill="#22c55e"/>
+                <path
+                  d="M23 34L20 13a3 3 0 0 1 6-1l3 18 3-18a3 3 0 0 1 6 1l-3 21h4a3 3 0 0 1 3 3v6c0 8-5 13-13 13h-3c-7 0-12-5-12-12v-7a3 3 0 0 1 3-3h6Z"
+                  stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"
+                  fill="rgba(245,158,11,0.15)" />
+                <circle cx="23" cy="12" r="2.3" fill="#22c55e" />
+                <circle cx="35" cy="12" r="2.3" fill="#22c55e" />
               </svg>
             </div>
             <div>
@@ -345,7 +377,7 @@
                 <span class="badge bg-warning text-dark">Mano Derecha</span>
                 <span class="badge bg-dark border border-secondary">#6</span>
               </div>
-              <div class="fw-bold text-white small">BAJAR BRAZO / PALA</div>
+              <div class="fw-bold text-white small">BAJAR</div>
               <small class="text-secondary d-block">2 dedos arriba (índice + medio).</small>
             </div>
           </div>
@@ -356,9 +388,13 @@
           <div class="gesture-card d-flex align-items-center gap-3" data-gesture="LUCES">
             <div class="gesture-svg-wrap">
               <svg width="52" height="52" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-                <path d="M22 30V16a4 4 0 0 1 8 0v10h13a4 4 0 0 1 4 4.5l-2 15A6 6 0 0 1 39 51H23a5 5 0 0 1-5-5V34a4 4 0 0 1 4-4Z" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="rgba(56,189,248,0.16)"/>
-                <rect x="11" y="31" width="7" height="19" rx="2" stroke="#38bdf8" stroke-width="2.2" fill="rgba(56,189,248,0.2)"/>
-                <circle cx="26" cy="14" r="2.6" fill="#22c55e"/>
+                <path
+                  d="M22 30V16a4 4 0 0 1 8 0v10h13a4 4 0 0 1 4 4.5l-2 15A6 6 0 0 1 39 51H23a5 5 0 0 1-5-5V34a4 4 0 0 1 4-4Z"
+                  stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"
+                  fill="rgba(56,189,248,0.16)" />
+                <rect x="11" y="31" width="7" height="19" rx="2" stroke="#38bdf8" stroke-width="2.2"
+                  fill="rgba(56,189,248,0.2)" />
+                <circle cx="26" cy="14" r="2.6" fill="#22c55e" />
               </svg>
             </div>
             <div>
@@ -377,8 +413,13 @@
           <div class="gesture-card d-flex align-items-center gap-3" data-gesture="GRABAR_SECUENCIA">
             <div class="gesture-svg-wrap">
               <svg width="52" height="52" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-                <path d="M20 34V16a2.8 2.8 0 0 1 5.6 0v16m0-19a2.8 2.8 0 0 1 5.6 0v19m0-17a2.8 2.8 0 0 1 5.6 0v17h4.2a3 3 0 0 1 3 3v8c0 7-5 12-13 12h-4c-6 0-11-4-11-11v-7a3 3 0 0 1 4-3Z" stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="rgba(245,158,11,0.15)"/>
-                <circle cx="22.8" cy="15" r="2.1" fill="#22c55e"/><circle cx="28.4" cy="12" r="2.1" fill="#22c55e"/><circle cx="34" cy="14" r="2.1" fill="#22c55e"/>
+                <path
+                  d="M20 34V16a2.8 2.8 0 0 1 5.6 0v16m0-19a2.8 2.8 0 0 1 5.6 0v19m0-17a2.8 2.8 0 0 1 5.6 0v17h4.2a3 3 0 0 1 3 3v8c0 7-5 12-13 12h-4c-6 0-11-4-11-11v-7a3 3 0 0 1 4-3Z"
+                  stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"
+                  fill="rgba(245,158,11,0.15)" />
+                <circle cx="22.8" cy="15" r="2.1" fill="#22c55e" />
+                <circle cx="28.4" cy="12" r="2.1" fill="#22c55e" />
+                <circle cx="34" cy="14" r="2.1" fill="#22c55e" />
               </svg>
             </div>
             <div>
@@ -397,8 +438,10 @@
           <div class="gesture-card d-flex align-items-center gap-3 border-danger-subtle" data-gesture="DETENER">
             <div class="gesture-svg-wrap">
               <svg width="52" height="52" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-                <rect x="16" y="22" width="32" height="26" rx="10" stroke="#ef4444" stroke-width="2.8" fill="rgba(239,68,68,0.18)"/>
-                <path d="M24 22v10m8-10v10m8-10v10M16 34h20a4 4 0 0 1 4 4v2" stroke="#ef4444" stroke-width="2.4" stroke-linecap="round"/>
+                <rect x="16" y="22" width="32" height="26" rx="10" stroke="#ef4444" stroke-width="2.8"
+                  fill="rgba(239,68,68,0.18)" />
+                <path d="M24 22v10m8-10v10m8-10v10M16 34h20a4 4 0 0 1 4 4v2" stroke="#ef4444" stroke-width="2.4"
+                  stroke-linecap="round" />
               </svg>
             </div>
             <div>
@@ -430,11 +473,18 @@
           <form id="formAuth">
             <div class="mb-3">
               <label for="authCorreo" class="form-label small text-secondary">Correo registrado en AWS</label>
-              <input id="authCorreo" type="email" class="form-control bg-dark text-white border-secondary" required autocomplete="username" placeholder="usuario@dominio.com" />
+              <input id="authCorreo" type="email" class="form-control bg-dark text-white border-secondary" required
+                autocomplete="username" placeholder="usuario@dominio.com" />
             </div>
             <div class="mb-3">
               <label for="authPassword" class="form-label small text-secondary">Contraseña</label>
-              <input id="authPassword" type="password" class="form-control bg-dark text-white border-secondary" required autocomplete="current-password" placeholder="••••••••" />
+              <input id="authPassword" type="password" class="form-control bg-dark text-white border-secondary" required
+                autocomplete="current-password" placeholder="••••••••" />
+            </div>
+            <div class="mb-3">
+              <label for="authApiUrl" class="form-label small text-secondary">URL Base HTTPS de la API AWS</label>
+              <input id="authApiUrl" type="url" class="form-control form-control-sm bg-dark text-white border-secondary"
+                required />
             </div>
             <button type="submit" class="btn btn-info text-dark fw-bold w-100 btn-touch mb-2">
               <i class="bi bi-box-arrow-in-right me-1"></i>Iniciar Sesión y Conectar WSS
@@ -457,7 +507,8 @@
         Desarrollado por <strong class="text-white">Alan Santiago Rodríguez</strong> (Matrícula: 22200767) · 2026
       </p>
       <small class="text-secondary">
-        TecNM Campus Pachuca · Implementación de Soluciones IoT · Práctica 5.1 Visión por Computadora (MediaPipe + AWS REST/WSS)
+        TecNM Campus Pachuca · Implementación de Soluciones IoT · Práctica 5.1 Visión por Computadora (MediaPipe + AWS
+        REST/WSS)
       </small>
     </div>
   </footer>
@@ -465,4 +516,5 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script type="module" src="js/app.js"></script>
 </body>
+
 </html>
