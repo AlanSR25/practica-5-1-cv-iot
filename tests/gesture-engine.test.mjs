@@ -21,6 +21,7 @@ function makeSyntheticHand({
   extended = { index: true, middle: true, ring: true, pinky: true },
   tiltDeg = 0,
   pinch = false,
+  thumbsUp = false,
   mirrored = true,
 } = {}) {
   const rad = (tiltDeg * Math.PI) / 180;
@@ -43,8 +44,12 @@ function makeSyntheticHand({
   // Pulgar (1..4)
   pts[1] = rotate(-0.05, 0.05);
   pts[2] = rotate(-0.09, 0.11);
-  pts[3] = rotate(-0.11, 0.16);
-  pts[4] = pinch ? rotate(-0.05, 0.25) : rotate(-0.14, 0.21);
+  pts[3] = thumbsUp ? rotate(-0.10, 0.22) : rotate(-0.11, 0.16);
+  pts[4] = thumbsUp
+    ? rotate(-0.10, 0.32)
+    : pinch
+    ? rotate(-0.05, 0.25)
+    : rotate(-0.12, 0.15);
 
   const fingers = [
     { name: "index", base: 5, xOff: -0.06, mcpY: 0.18 },
@@ -129,15 +134,18 @@ test("G06: Mano derecha dos dedos -> BAJAR_BRAZO", () => {
   assert.equal(res.gesture, "BAJAR_BRAZO");
 });
 
-test("G07: Mano derecha pinza 4-8 normalizada -> LUCES", () => {
-  const right = {
-    landmarks: makeSyntheticHand({ extended: { index: false, middle: true, ring: true, pinky: true }, pinch: true }),
-    handedness: "Left",
-    handednessScore: 0.96,
+test("G07: Mano izquierda pulgar arriba 👍 (puño + pulgar levantado) -> LUCES", () => {
+  const left = {
+    landmarks: makeSyntheticHand({
+      extended: { index: false, middle: false, ring: false, pinky: false },
+      thumbsUp: true,
+    }),
+    handedness: "Right", // Right en cámara espejada = Left del usuario
+    handednessScore: 0.98,
   };
-  const geom = computeHandGeometry(right.landmarks, true);
-  assert.ok(geom.pinchRatio < 0.34, `pinchRatio esperado < 0.34, obtenido ${geom.pinchRatio}`);
-  const res = evaluateHandsGesture([right], null, { mirrored: true });
+  const geom = computeHandGeometry(left.landmarks, true);
+  assert.equal(geom.isThumbsUp, true);
+  const res = evaluateHandsGesture([left], null, { mirrored: true });
   assert.equal(res.gesture, "LUCES");
 });
 

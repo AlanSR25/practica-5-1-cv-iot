@@ -79,7 +79,22 @@ export function computeHandGeometry(landmarks, mirrored = true) {
 
   const extendedCount = Object.values(fingersExtended).filter(Boolean).length;
   const curledCount = Object.values(fingersCurled).filter(Boolean).length;
-  const isFist = curledCount === 4 && extendedCount === 0;
+
+  // Pulgar arriba 👍: los 4 dedos cerrados y punta del pulgar (4) claramente elevada sobre IP (3), MCP (2) y nudillo índice (5)
+  const thumbTip = landmarks[4];
+  const thumbIp = landmarks[3];
+  const thumbMcp = landmarks[2];
+  const indexMcp = landmarks[5];
+  const thumbUpDist = dist2D(thumbTip, indexMcp) / palmLength;
+  const isThumbsUp =
+    curledCount === 4 &&
+    extendedCount === 0 &&
+    thumbTip.y < thumbIp.y - 0.02 &&
+    thumbIp.y < thumbMcp.y &&
+    thumbTip.y < indexMcp.y - 0.03 &&
+    thumbUpDist >= 0.35;
+
+  const isFist = curledCount === 4 && extendedCount === 0 && !isThumbsUp;
   const isOpenPalm = extendedCount === 4;
 
   return {
@@ -91,6 +106,7 @@ export function computeHandGeometry(landmarks, mirrored = true) {
     fingersCurled,
     extendedCount,
     curledCount,
+    isThumbsUp,
     isFist,
     isOpenPalm,
   };
@@ -132,6 +148,10 @@ export function buildNeutralCalibration(hands, mirrored = true) {
 }
 
 function classifyLeftHand(geom, calibration, opts, prevGesture) {
+  if (geom.isThumbsUp) {
+    return { gesture: "LUCES", heuristicScore: 95, detail: "Pulgar arriba 👍 (Mano izquierda)" };
+  }
+
   if (geom.isFist) {
     return { gesture: "DETENER", heuristicScore: 95, detail: "Puño izquierdo cerrado" };
   }
@@ -192,20 +212,6 @@ function classifyLeftHand(geom, calibration, opts, prevGesture) {
 function classifyRightHand(geom, opts) {
   if (geom.isFist) {
     return { gesture: "DETENER", heuristicScore: 95, detail: "Puño derecho cerrado" };
-  }
-
-  // Pinza Pulgar(4) - Índice(8) normalizada por palma(0-9) con medio+anular abiertos -> LUCES
-  const pinchLimit = Number(opts.pinchThresholdRatio ?? 0.34);
-  if (
-    geom.pinchRatio <= pinchLimit &&
-    geom.fingersExtended.middle &&
-    geom.fingersExtended.ring
-  ) {
-    return {
-      gesture: "LUCES",
-      heuristicScore: Math.min(98, Math.round(95 - geom.pinchRatio * 40)),
-      detail: `Pinza 4-8 normalizada (${geom.pinchRatio})`,
-    };
   }
 
   // Solo índice extendido -> SUBIR_BRAZO
